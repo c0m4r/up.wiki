@@ -1,0 +1,61 @@
+## Loki integration
+
+As an additional security measure you might want to scan uploaded files for malware.
+
+Uploader will use [Loki - Simple IOC and YARA Scanner](https://github.com/Neo23x0/Loki) if present.
+
+This will however significantly extend the file upload time, apart from the fact that such scanning may be considered as an overkill.
+
+### Disclaimer
+
+This solution is experimental and may in itself introduce DoS vulnerability on higher load. Also, because the external shell script is used, you must make sure that it cannot be changed otherwise. Your web server configuration should be strict and explicitly allow access only to files required to be served to the client.
+
+### Requirements
+
+* PHP: `shell_exec` enabled
+* Python3 + pip3
+* Loki must be deployed inside webroot directory
+* Additional Loki/scan.sh wrapper script is required
+
+### Recommendations
+
+* Significant hardware resources for higher amounts of uploaded files
+* Rate limiting / DoS prevention
+* [Strict nginx configuration](https://github.com/c0m4r/up/blob/main/.docker/nginx/conf.d/default.conf)
+* Uploader deployed on a separate PHP environment
+
+### Setup
+
+```bash
+git clone https://github.com/c0m4r/up.git
+cd up
+git clone https://github.com/Neo23x0/Loki.git
+cd Loki
+python3 -m venv .
+. bin/activate
+pip3 install -r requirements.txt
+./loki-upgrader.py
+deactivate
+cat <<EOF > scan.sh
+#!/usr/bin/env sh
+
+SCANDIR=\$1
+
+. bin/activate
+python3 loki.py -s 12000 -p \$1 --force --csv --nolog --intense --vulnchecks --scriptanalysis | grep RESULT | grep -v "SYSTEM SEEMS TO BE CLEAN"
+deactivate
+EOF
+sh scan.sh ../css # just to test, should print nothing
+```
+
+### How it works
+
+Loki scan will be invoked before the file is about to be saved. Keep in mind that Loki doesn't allow to scan a single file, so the whole temporary directory will be scanned. This might take a while if there are more files in the same directory.
+
+![image](https://github.com/c0m4r/up/assets/6292788/172e1a30-72f0-42ca-9512-f2930e3c235e)
+
+If Loki finds something the file will not be saved and an error message will appear:
+
+![image](https://github.com/c0m4r/up/assets/6292788/df3ba0ad-fe1e-441d-b0b4-3350836c5c22)
+
+This will not prevent targeted malwares of course, but should be enough for bots and script kiddies.
