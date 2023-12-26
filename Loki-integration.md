@@ -58,4 +58,6 @@ If Loki finds something the file will not be saved and an error message will app
 
 ![image](https://github.com/c0m4r/up/assets/6292788/df3ba0ad-fe1e-441d-b0b4-3350836c5c22)
 
+Detected malware scanns are being logged into `logs/malware.log`
+
 This will not prevent targeted malwares of course, but should be enough for bots and script kiddies.
