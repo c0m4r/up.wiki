@@ -50,7 +50,7 @@ sh scan.sh ../css # just to test, should print nothing
 
 ### How it works
 
-Loki scan will be invoked before the file is about to be saved. Keep in mind that Loki doesn't allow to scan a single file, so the whole temporary directory will be scanned. This might take a while if there are more files in the same directory.
+Loki scan will be invoked before the file is about to be saved. Keep in mind that Loki doesn't allow to scan a single file, so the whole temporary directory will be scanned. This might take a while if there are more files in the same directory. You can [workaround](https://gist.github.com/c0m4r/1b73bd30340ccd466c540650c1141dbb) this though.
 
 ![image](https://github.com/c0m4r/up/assets/6292788/172e1a30-72f0-42ca-9512-f2930e3c235e)
 
