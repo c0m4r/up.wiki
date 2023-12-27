@@ -42,7 +42,7 @@ cat <<EOF > scan.sh
 #!/usr/bin/env sh
 
 . bin/activate
-python3 loki.py -s 12000 -p \$1 --force --csv --nolog --intense --vulnchecks --scriptanalysis | grep RESULT | grep -v "SYSTEM SEEMS TO BE CLEAN"
+python3 loki.py -s 12000 -p \$1 --force --csv --nolog --intense | grep RESULT | grep -v "SYSTEM SEEMS TO BE CLEAN"
 deactivate
 EOF
 sh scan.sh ../css # just to test, should print nothing
@@ -69,6 +69,17 @@ python3 loki_client.py \$1 | grep RESULT | grep -v "SYSTEM SEEMS TO BE CLEAN"
 deactivate
 EOF
 sh scan.sh ../css # just to test, should print nothing
+```
+
+### Additional yara rules
+
+Because we want to protect against webshells it's a good idea to supplement the rules with additional ones. I found [php-malware-finder](https://github.com/jvoisin/php-malware-finder/tree/master) rules working quite well.
+
+```
+cd Loki
+wget https://raw.githubusercontent.com/jvoisin/php-malware-finder/master/data/php.yar -O signature-base/yara/php-malware-finder.yar
+sed -i 's/include "whitelist.yar"//g;' signature-base/yara/php-malware-finder.yar
+sed -i 's/ and not IsWhitelisted//g;' signature-base/yara/php-malware-finder.yar
 ```
 
 ### How it works
