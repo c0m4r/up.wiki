@@ -4,7 +4,7 @@ As an additional security measure you might want to scan uploaded files for malw
 
 Uploader will use [Loki - Simple IOC and YARA Scanner](https://github.com/Neo23x0/Loki) if present.
 
-This will however significantly extend the file upload time, apart from the fact that such scanning may be considered as an overkill.
+This will however significantly extend the file upload time, apart from the fact that such scanning may be considered as an overkill. I have made a [modification](https://github.com/c0m4r/Loki-daemonized) of original Loki code to address this issue.
 
 ### Disclaimer
 
@@ -24,7 +24,7 @@ This solution is experimental and may in itself introduce DoS vulnerability on h
 * [Strict nginx configuration](https://github.com/c0m4r/up/blob/main/.docker/nginx/conf.d/default.conf)
 * Uploader deployed on a separate PHP environment
 
-### Setup
+### Setup with original Loki
 
 ```bash
 git clone https://github.com/c0m4r/up.git
@@ -39,10 +39,31 @@ deactivate
 cat <<EOF > scan.sh
 #!/usr/bin/env sh
 
-SCANDIR=\$1
-
 . bin/activate
 python3 loki.py -s 12000 -p \$1 --force --csv --nolog --intense --vulnchecks --scriptanalysis | grep RESULT | grep -v "SYSTEM SEEMS TO BE CLEAN"
+deactivate
+EOF
+sh scan.sh ../css # just to test, should print nothing
+```
+
+### Setup with modified Loki (daemonized)
+
+```bash
+git clone https://github.com/c0m4r/up.git
+cd up
+git clone https://github.com/c0m4r/Loki-daemonized Loki
+cd Loki
+python3 -m venv .
+. bin/activate
+pip3 install -r requirements.txt
+./loki-upgrader.py
+python3 loki.py -s 20000 -d --noprocscan --noindicator --dontwait --intense --csv --nolog --force &> /dev/null &
+deactivate
+cat <<EOF > scan.sh
+#!/usr/bin/env sh
+
+. bin/activate
+python3 loki_client.py \$1 | grep RESULT | grep -v "SYSTEM SEEMS TO BE CLEAN"
 deactivate
 EOF
 sh scan.sh ../css # just to test, should print nothing
@@ -61,7 +82,3 @@ If Loki finds something the file will not be saved and an error message will app
 Detected malware scanns are being logged into `logs/malware.log`
 
 This will not prevent targeted malwares of course, but should be enough for bots and script kiddies.
-
-### Loki as a daemon
-
-You might also want to try the [Loki as a daemon](https://gist.github.com/c0m4r/62f52abdc662807f3a5617615bbf7f9d) solution, which should significantly reduce load related to scanning.
