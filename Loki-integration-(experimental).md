@@ -61,3 +61,7 @@ If Loki finds something the file will not be saved and an error message will app
 Detected malware scanns are being logged into `logs/malware.log`
 
 This will not prevent targeted malwares of course, but should be enough for bots and script kiddies.
+
+### Loki as a daemon
+
+You might also want to try the [Loki as a daemon](https://gist.github.com/c0m4r/62f52abdc662807f3a5617615bbf7f9d) solution, which should significantly reduce load related to scanning.
