@@ -58,7 +58,7 @@ cd Loki
 python3 -m venv .
 . bin/activate
 pip3 install -r requirements.txt
-./loki-upgrader.py
+./loki-upgrader.py --sigsonly --nolog
 python3 loki.py -s 20000 -d --noprocscan --noindicator --dontwait --intense --csv --nolog --force &> /dev/null &
 deactivate
 cat <<EOF > scan.sh
