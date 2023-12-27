@@ -4,7 +4,9 @@ As an additional security measure you might want to scan uploaded files for malw
 
 Uploader will use [Loki - Simple IOC and YARA Scanner](https://github.com/Neo23x0/Loki) if present.
 
-This will however significantly extend the file upload time, apart from the fact that such scanning may be considered as an overkill. I have made a [modification](https://github.com/c0m4r/Loki-daemonized) of original Loki code to address this issue.
+This will however significantly extend the file upload time, apart from the fact that such scanning may be considered as an overkill.
+
+I have made a [modification](https://github.com/c0m4r/Loki-daemonized) of original Loki code to address this issue.
 
 ### Disclaimer
 
@@ -71,7 +73,7 @@ sh scan.sh ../css # just to test, should print nothing
 
 ### How it works
 
-Loki scan will be invoked before the file is about to be saved. Keep in mind that Loki doesn't allow to scan a single file, so the whole temporary directory will be scanned. This might take a while if there are more files in the same directory. You can [workaround](https://gist.github.com/c0m4r/1b73bd30340ccd466c540650c1141dbb) this though.
+Loki scan will be invoked before the file is about to be saved. Keep in mind that original Loki doesn't allow to scan a single file, so the whole temporary directory will be scanned. This might take a while if there are more files in the same directory. [Daemonized](https://github.com/c0m4r/Loki-daemonized) version of Loki allows to scan single file and has lower overhead.
 
 ![image](https://github.com/c0m4r/up/assets/6292788/172e1a30-72f0-42ca-9512-f2930e3c235e)
 
