@@ -33,6 +33,7 @@ python3 -m venv .
 pip3 install -r requirements.txt
 ./loki-upgrader.py --sigsonly --nolog
 python3 loki.py -s 20000 -d --noprocscan --noindicator --dontwait --intense --csv --nolog --force &> /dev/null &
+echo "waiting 10 seconds for the Loki daemon to initialize..." && sleep 10
 python3 loki_client.py /tmp # just to test, should print SYSTEM SEEMS TO BE CLEAN
 deactivate
 ```
