@@ -93,7 +93,7 @@ services:
 
 ### Additional yara rules
 
-Because we want to protect against webshells it's a good idea to supplement the rules with additional ones. I found [php-malware-finder](https://github.com/jvoisin/php-malware-finder/tree/master) rules working quite well.
+Because we want to protect against webshells it's a good idea to supplement the rules with additional ones. I found [php-malware-finder](https://github.com/jvoisin/php-malware-finder/tree/master) rules working quite well. They work a bit excessive while scanning php files, but because we want to block any php webshells mimicing image files, this could turned out to be an advantage.
 
 ```
 cd Loki-daemonized
