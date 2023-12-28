@@ -71,6 +71,57 @@ EOF
 sh scan.sh ../css # just to test, should print nothing
 ```
 
+### Docker
+
+In this setup it's important to share /tmp between php-fpm and loki containers so Loki could scan files temporarily saved by PHP.
+
+You also have to change $config->loki_host to "loki", which points to the container name, resolved inside docker.
+
+```
+git clone https://github.com/c0m4r/up.git
+cd up
+git clone https://github.com/c0m4r/Loki-daemonized
+mv .docker/docker-compose-with-loki.yml docker-compose.yml
+```
+
+docker-compose.yml:
+
+```yaml
+version: "3.9"
+services:
+  server:
+    image: nginx:mainline-alpine
+    ports:
+      - 8080:80
+    volumes:
+      - ./.docker/nginx/nginx.conf:/etc/nginx/nginx.conf
+      - ./.docker/nginx/conf.d/:/etc/nginx/conf.d/
+      - .:/usr/share/nginx/html/
+    depends_on:
+      - php-fpm
+    links:
+      - php-fpm
+  php-fpm:
+    image: joseluisq/php-fpm:8.2
+    environment:
+      - "ENV_SUBSTITUTION_ENABLE=true"
+      - "PHP_MEMORY_LIMIT=128M"
+      - "PHP_FPM_LISTEN=9090"
+      - "PHP_SESSION_GC_MAXLIFETIME=1440"
+      - "PHP_EXPOSE_PHP=Off"
+    expose:
+      - "9090"
+    volumes:
+      - .:/usr/share/nginx/html/
+      - /tmp:/tmp
+  loki:
+    build: Loki-daemonized/
+    volumes:
+      - /tmp:/tmp
+    expose:
+      - "1337"
+```
+
 ### Additional yara rules
 
 Because we want to protect against webshells it's a good idea to supplement the rules with additional ones. I found [php-malware-finder](https://github.com/jvoisin/php-malware-finder/tree/master) rules working quite well.
