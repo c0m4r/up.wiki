@@ -26,7 +26,7 @@ This solution is experimental and may in itself introduce DoS vulnerability on h
 
 In this setup it's important to share /tmp between php-fpm and loki containers so Loki could scan files temporarily saved by PHP.
 
-You also have to change $config->loki_host to "loki", which points to the container name, resolved inside docker.
+You also have to set `loki_host => "loki"` in config.php, which points to the container name, resolved inside docker.
 
 ```
 git clone https://github.com/c0m4r/up.git
