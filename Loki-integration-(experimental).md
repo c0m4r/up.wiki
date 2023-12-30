@@ -13,7 +13,6 @@ This solution is experimental and may in itself introduce DoS vulnerability on h
 ### Requirements
 
 * PHP module: `sockets`
-* Python3 + pip3
 * Temporary upload directory (upload_tmp_dir, usually /tmp) must be shared between PHP and Loki
 * Loki scan enabled in config.php (`"loki" => true`)
 
