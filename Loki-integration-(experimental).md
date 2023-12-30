@@ -22,21 +22,6 @@ This solution is experimental and may in itself introduce DoS vulnerability on h
 * Rate limiting / DoS prevention
 * [Strict nginx configuration](https://github.com/c0m4r/up/blob/main/.docker/nginx/conf.d/default.conf)
 
-### Installation
-
-```bash
-git clone https://github.com/c0m4r/Loki-daemonized
-cd Loki-daemonized
-python3 -m venv .
-. bin/activate
-pip3 install -r requirements.txt
-./loki-upgrader.py --sigsonly --nolog
-python3 loki.py -s 20000 -d --noindicator --csv --nolog --force --intense &> /dev/null &
-echo "waiting 10 seconds for the Loki daemon to initialize..." && sleep 10
-python3 loki_client.py /tmp # just to test, should print SYSTEM SEEMS TO BE CLEAN
-deactivate
-```
-
 ### Docker
 
 In this setup it's important to share /tmp between php-fpm and loki containers so Loki could scan files temporarily saved by PHP.
