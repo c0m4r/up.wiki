@@ -82,7 +82,7 @@ Because we want to protect against webshells it's a good idea to supplement the 
 ```
 cd Loki-daemonized
 curl -Ls \
-    https://raw.githubusercontent.com/jvoisin/php-malware-finder/master/data/php.yar \
+    https://raw.githubusercontent.com/jvoisin/php-malware-finder/aca14bfc3b2fa40a470a4f0fd8dcc1e0856f9c1c/data/php.yar \
     | grep -vE '(powershell|safemode_bypass|\$comment)' \
     | sed 's/global private/private/g;' \
     | sed 's/include "whitelist.yar"//g;' \
