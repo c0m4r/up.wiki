@@ -77,13 +77,14 @@ services:
 
 ### Additional yara rules
 
-Because we want to protect against webshells it's a good idea to supplement the rules with additional ones. I found [php-malware-finder](https://github.com/jvoisin/php-malware-finder/tree/master) rules working quite well. They work a bit excessive while scanning other files, but because we want to block any php webshells mimicing image files, this could turned out to be an advantage. Still, I had to filter out some rules causing false positives.
+Because we want to protect against webshells it's a good idea to supplement the rules with additional ones. I found [php-malware-finder](https://github.com/jvoisin/php-malware-finder/tree/master) rules working quite well. They work a bit excessive while scanning other files, causing a lot of false positives, but because we want to block any php webshells mimicing image files, this could turned out to be an advantage. Still, I had to filter out some rules causing false positives and interfering with signature-base.
 
 ```
 cd Loki-daemonized
 curl -Ls \
     https://raw.githubusercontent.com/jvoisin/php-malware-finder/master/data/php.yar \
     | grep -vE '(powershell|safemode_bypass|\$comment)' \
+    | sed 's/global private/private/g;' \
     | sed 's/include "whitelist.yar"//g;' \
     | sed 's/ and not IsWhitelisted//g;' > signature-base/yara/php-malware-finder.yar
 ```
