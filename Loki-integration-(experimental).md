@@ -89,7 +89,7 @@ curl -Ls \
     | sed 's/global private/private/g;' \
     | sed 's/include "whitelist.yar"//g;' \
     | sed 's/ and not IsWhitelisted//g;' \
-    | sed 's/^{/{\n   meta:\n      description = "php-malware-finder"\n      author = "\/"\n      reference = "https\:\/\/github\.com\/jvoisin\/php-malware-finder"\n/g;' > signature-base/yara/php-malware-finder.yar
+    | sed 's/^{/{\n   meta:\n      description = "php-malware-finder"\n      author = "jvoisin"\n      reference = "https\:\/\/github\.com\/jvoisin\/php-malware-finder"\n/g;' > signature-base/yara/php-malware-finder.yar
 ```
 
 ### How it works
