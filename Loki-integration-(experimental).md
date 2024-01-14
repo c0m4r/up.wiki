@@ -8,7 +8,7 @@ This will however extend the file upload time, especially for bigger files, apar
 
 ### Disclaimer
 
-This solution is experimental and may in itself introduce DoS vulnerability on higher load. Also, daemonized version of Loki isn't as reliable and you have to make sure that it works as expected.
+This solution is experimental and may in itself introduce DoS vulnerability on higher load.
 
 ### Requirements
 
