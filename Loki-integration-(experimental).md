@@ -68,7 +68,7 @@ services:
       - .:/usr/share/nginx/html/
       - /tmp:/tmp
   loki:
-    build: Loki-daemonized/
+    build: Loki-daemonized/addons/docker/default
     volumes:
       - /tmp:/tmp
     expose:
