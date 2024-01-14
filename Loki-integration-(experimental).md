@@ -42,6 +42,7 @@ Before running docker compose, edit `config.php` and change these options respec
     "allowed_hosts"  => '127.0.0.1:8080,localhost,localhost:8080',
     "ssl"            => false,
     "loki"           => true,
+    "loki_host"      => 'loki',
 ```
 
 Now you can start docker compose:
