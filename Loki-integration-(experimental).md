@@ -26,9 +26,7 @@ This solution is experimental and may in itself introduce DoS vulnerability on h
 
 In this setup it's important to share /tmp between php-fpm and loki containers so Loki could scan files temporarily saved by PHP.
 
-You also have to set `loki_host => "loki"` in config.php, which points to the container name, resolved inside docker.
-
-```
+```bash
 git clone https://github.com/c0m4r/up.git
 cd up
 git clone https://github.com/c0m4r/Loki-daemonized
@@ -36,48 +34,21 @@ mv .docker/docker-compose-with-loki.yml docker-compose.yml
 chown 82:82 i logs -R
 wget https://getcomposer.org/download/2.6.6/composer.phar
 echo "72600201c73c7c4b218f1c0511b36d8537963e36aafa244757f52309f885b314  composer.phar" | sha256sum -c || rm composer.phar
-docker compose up -d
-docker compose exec php-fpm /bin/sh -c "cd /usr/share/nginx/html && php composer.phar update"
-sed -i '/\"loki\"/s/false/true/g' config.php
-sed -i '/\"allowed_hosts\"/s/\'localhost\'/localhost\,localhost\:8080\''/g' config.php
 ```
 
-docker-compose.yml:
+Before running docker compose, edit `config.php` and change these options respectively:
 
-```yaml
-version: "3.9"
-services:
-  server:
-    image: nginx:mainline-alpine
-    ports:
-      - 8080:80
-    volumes:
-      - ./.docker/nginx/nginx.conf:/etc/nginx/nginx.conf
-      - ./.docker/nginx/conf.d/:/etc/nginx/conf.d/
-      - .:/usr/share/nginx/html/
-    depends_on:
-      - php-fpm
-    links:
-      - php-fpm
-  php-fpm:
-    image: joseluisq/php-fpm:8.2
-    environment:
-      - "ENV_SUBSTITUTION_ENABLE=true"
-      - "PHP_MEMORY_LIMIT=128M"
-      - "PHP_FPM_LISTEN=9090"
-      - "PHP_SESSION_GC_MAXLIFETIME=1440"
-      - "PHP_EXPOSE_PHP=Off"
-    expose:
-      - "9090"
-    volumes:
-      - .:/usr/share/nginx/html/
-      - /tmp:/tmp
-  loki:
-    build: Loki-daemonized/addons/docker/default
-    volumes:
-      - /tmp:/tmp
-    expose:
-      - "1337"
+```php
+    "allowed_hosts"  => '127.0.0.1:8080,localhost,localhost:8080',
+    "ssl"            => false,
+    "loki"           => true,
+```
+
+Now you can start docker compose:
+
+```bash
+docker compose up -d
+docker compose exec php-fpm /bin/sh -c "cd /usr/share/nginx/html && php composer.phar update"
 ```
 
 ### Additional yara rules
