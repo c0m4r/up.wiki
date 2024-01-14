@@ -2,7 +2,7 @@
 
 As an additional security measure you might want to scan uploaded files for malware.
 
-Uploader will use [Loki-daemonized](https://github.com/c0m4r/Loki-daemonized) if present, which is a fork of [Loki - Simple IOC and YARA Scanner](https://github.com/Neo23x0/Loki), able to work as a daemon and accept single file scans in a server/client manner.
+Uploader will use [Loki (daemonized)](https://github.com/c0m4r/Loki-daemonized) if present, which is a fork of [Loki - Simple IOC and YARA Scanner](https://github.com/Neo23x0/Loki), able to work as a daemon and accept single file scans in a server/client manner.
 
 This will however extend the file upload time, especially for bigger files, apart from the fact that such scanning may be considered as an overkill.
 
