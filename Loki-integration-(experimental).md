@@ -38,7 +38,7 @@ wget https://getcomposer.org/download/2.6.6/composer.phar
 echo "72600201c73c7c4b218f1c0511b36d8537963e36aafa244757f52309f885b314  composer.phar" | sha256sum -c || rm composer.phar
 docker compose up -d
 docker compose exec php-fpm /bin/sh -c "cd /usr/share/nginx/html && php composer.phar update"
-sed -i '/\"loki\"/s/true/false/g' config.php
+sed -i '/\"loki\"/s/false/true/g' config.php
 sed -i '/\"allowed_hosts\"/s/\'localhost\'/\'localhost\,localhost\:8080\''/g' config.php
 ```
 
