@@ -1,8 +1,8 @@
-## Loki integration
+## paranoya integration
 
 As an additional security measure you might want to scan uploaded files for malware.
 
-Uploader will use [Loki (daemonized)](https://github.com/c0m4r/Loki-daemonized) if present, which is a fork of [Loki - Simple IOC and YARA Scanner](https://github.com/Neo23x0/Loki), able to work as a daemon and accept single file scans in a server/client manner.
+Uploader will use [paranoya](https://github.com/c0m4r/paranoya) IOC and YARA scanner if present.
 
 This will however extend the file upload time, especially for bigger files, apart from the fact that such scanning may be considered as an overkill.
 
@@ -13,8 +13,8 @@ This solution is experimental and may in itself introduce DoS vulnerability on h
 ### Requirements
 
 * PHP module: `sockets`
-* Temporary upload directory (upload_tmp_dir, usually /tmp) must be shared between PHP and Loki
-* Loki scan enabled in config.php (`"loki" => true`)
+* Temporary upload directory (upload_tmp_dir, usually /tmp) must be shared between PHP and paranoya
+* paranoya scan enabled in config.php (`"paranoya" => true`)
 
 ### Recommendations
 
@@ -24,13 +24,13 @@ This solution is experimental and may in itself introduce DoS vulnerability on h
 
 ### Docker
 
-In this setup it's important to share /tmp between php-fpm and loki containers so Loki could scan files temporarily saved by PHP.
+In this setup it's important to share /tmp between php-fpm and paranoya containers so paranoya could scan files temporarily saved by PHP.
 
 ```bash
 git clone https://github.com/c0m4r/up.git
 cd up
-git clone https://github.com/c0m4r/Loki-daemonized
-mv .docker/docker-compose-with-loki.yml docker-compose.yml
+git clone https://github.com/c0m4r/paranoya
+mv .docker/docker-compose-with-paranoya.yml docker-compose.yml
 chown 82:82 i logs -R
 wget https://getcomposer.org/download/2.6.6/composer.phar
 echo "72600201c73c7c4b218f1c0511b36d8537963e36aafa244757f52309f885b314 composer.phar" | sha256sum -c || rm composer.phar
@@ -41,8 +41,8 @@ Before running docker compose, edit `config.php` and change these options respec
 ```php
     "allowed_hosts"  => '127.0.0.1:8080,localhost,localhost:8080',
     "ssl"            => false,
-    "loki"           => true,
-    "loki_host"      => 'loki',
+    "paranoya"       => true,
+    "paranoya_host"  => 'paranoya',
 ```
 
 Now you can start docker compose:
@@ -56,10 +56,10 @@ docker compose exec php-fpm /bin/sh -c "cd /usr/share/nginx/html && php composer
 
 Because we want to protect against webshells it's a good idea to supplement the rules with additional ones. I found [php-malware-finder](https://github.com/jvoisin/php-malware-finder/tree/master) rules working quite well. They work a bit excessive while scanning other files, causing a lot of false positives, but because we want to block any php webshells mimicing image files, this could turned out to be an advantage. Still, I had to filter out some rules causing false positives and interfering with signature-base.
 
-[php-malware-finder yara rules for Loki](https://gist.github.com/c0m4r/50065f718dd91f6bba7d022bb3878733)
+[php-malware-finder yara rules for paranoya](https://gist.github.com/c0m4r/50065f718dd91f6bba7d022bb3878733)
 
 ```
-cd Loki-daemonized
+cd paranoya
 curl -Ls \
     https://raw.githubusercontent.com/jvoisin/php-malware-finder/aca14bfc3b2fa40a470a4f0fd8dcc1e0856f9c1c/data/php.yar \
     | grep -vE '(powershell|safemode_bypass|\$comment)' \
@@ -71,11 +71,11 @@ curl -Ls \
 
 ### How it works
 
-Loki scan will be invoked before the file is about to be saved.
+paranoya scan will be invoked before the file is about to be saved.
 
 ![image](https://github.com/c0m4r/up/assets/6292788/172e1a30-72f0-42ca-9512-f2930e3c235e)
 
-If Loki detects anything suspicious, the file will not be saved and an error message will appear:
+If paranoya detects anything suspicious, the file will not be saved and an error message will appear:
 
 ![image](https://github.com/c0m4r/up/assets/6292788/df3ba0ad-fe1e-441d-b0b4-3350836c5c22)
 
